@@ -1,0 +1,152 @@
+#include <stdio.h>
+#include <vxWorks.h>
+#include <string.h>
+#define MODULE_4_BASE 0X4149C
+#define RST_PATTERN1 0xA5A5
+#define RST_PATTERN2 0x5A5A
+#define stfw_start_reg 0x4
+#define rt_rst_reg1 0x481560
+#define rt_rst_reg2 0x481564
+#define Contrl_Reg 0x440404
+#define MSEL_IP1 0x481520
+#define MSEL_IP2 0x481670
+unsigned short USHORT;
+unsigned int UWORD;
+unsigned int UINT32;
+int main(){
+UINT32 TxData[32]={0};
+BcModuleNo=1;
+RtModuleNo=4;
+if(BcModuleNo == RtModuleNo)
+return 1;
+for (i = 0; i < XFULL_DATA; i++)
+{
+TxData1[i] = i + 1;
+}
+init_RT(RtModuleNo);
+}
+struct script
+{
+UINT32 DptrA, DptrB,BrdDptr;
+};
+int Plx_RTWritescript( int address,int datacount, USHORT data)
+{
+UINT32 apSourseAddress;
+int i;
+apSourseAddress = address;
+for(i = 0; i < datacount; i++)
+{
+plxPrimaryMemWrite(apSourseAddress + (i *4),data[i]);
+}
+return 0;
+}
+int init_RT(UINT8 ModuleNo)
+{
+UINT32 val,osr_val;
+UINT32 iCount=0,uOffstB,uOffstBcast ;
+script pDescStart[128];
+plxPrimaryMemWrite(ping_pong,0x2);//tell which buffer is free
+plxPrimaryMemWrite(err_count,0x0);//if any error present it will update
+val=plxPrimaryMemRead(control_reg);
+val|=0x2000;
+plxPrimaryMemWrite(control_reg,val);//enabling 13 bit to reset
+plxPrimaryMemWrite(IP1_rest1,0xa5a5);//fpga reset
+plxPrimaryMemWrite(IP1_rest2,0x5a5a);
+osr_val=plxPrimaryMemRead(operation_status);
+osr_val |= OSR_MSEL0 ;
+plxPrimaryMemWrite(operation_status,osr_val);//configuring MIL1553 board as RT
+val=plxPrimaryMemRead(control_reg);
+val|=0x1016;
+plxPrimaryMemWrite(control_reg,val);
+plxPrimaryMemWrite(command_block,0x0);
+uOffstB = 0x940;
+uOffstBcast = 0x940 *2;
+for(iCount=0;iCount < 128;iCount++)
+{
+if (iCount<64)
+{
+pDescStart[icount] .DptrA = DataOffst +iCount *34;
+pDescStart[icount] .DptrB = DataOffst +uOffstB +iCount *34;
+pDescStart[iCount] .BrdDptr =DataOffst+ uOffstBcast + iCount *34;
+}
+}
+Plx_RTWritescript(0x400400,128*4,USHORT* pDescStart);
+}
+int main()
+{
+ int srt_SoftwareReset(int ModuleNo);
+ int Sst_StopExecution(int ModuleNo);
+ int DP30_MIL1553B_Cretemsg();
+ int DP30_MIL1553B_Form(md Block();
+ void DP30_MIL1553B_ScheduleFunc();
+}
+int srt_SoftwareReset(int ModuleNo)
+{
+ Srt_Write_GPR_Register(ModuleNo, rtfw_start_reg, STOP);
+ srt_Write_GPR_Register(ModuleNo, rt_rst_reg1, RST_PATTERN1);
+ srt_Write_GPR_Register(ModuleNo, rt_rst_reg2, RST_PATTERN2);
+ VxbMsDelay(1);
+ srt_Write_GPR_Register(ModuleNo, rt_rst_reg1, 0x0);
+ srt_Write_GPR_Register(ModuleNo, rt_rst_reg2, 0x0);
+}
+return 0;
+}
+int srt_StopExecution(int ModuleNO)
+{
+ USHORT temp;
+ if(ModuleNO > MAX_NO_OF_MODULES)
+ return(ERROR);
+ Srt_Read_IP_Core_Register(ModuleNO, Control_Reg, &temp);
+ temp &= 0x8000;
+ return Srt_Write_IP_Core_Register(ModuleNO, Control_Reg, temp);
+}
+int DP30-MIL15538 createmsg(UINT32 ModuleNo, UINT32 MsgId, UINT32 RxRTno, UINT32 TxRTnO, UINT32
+RxSubaddr,UINT32 Txsubadd int WCIMC, int TR_BIT, int CH_A.B,
+Int RTRT)
+{
+"TDU_CONTROL_WORD ctrlword;
+TOU_COMMAND_WORD cmdword 1, cmdword2; UINT32 1 puq Dtptr, Ipuq Brnchaddr;
+if (module No>MAX_NO_OF_MODULES)
+{
+return (ERROR);
+}
+Ctrlword. bits. Opcode = EXCBLKBRNCH;
+Ctrl word. bits. retry = RETRIES4;
+Ctrlword. bits.ch_A_B=C+1_A_B;
+if (RTRT==1){
+ctrl word. bits. RT_RI = RTRT;
+}else{
+ctrl word. bits. RT_RI = 0X0;
+}
+Ctrl word. bits. BAME = 0X0;
+ctrlword-bits. Spare_16 = 0X0; ctrlword. bits. condition_code = 0x0;
+int DP30-MIL1553B_Form(md Block (UINT32, Module No, UINT32 Msg Id, UINT32 ctrl_w, UINT32 Cmd_WI, UINT32
+cmd_w2, UINT32 dataptr, UINT32 baddr) {
+if (Module No>MAX_NO_OF_MODULES)
+{
+return (ERROR);
+}
+PlxPrimaryMemWrite((ModuleNo, (CXCMDBLK_SIZE*MsgId+0) * 4), 1, &ctrl_w);
+PlxPrimaryMemWrite(ModuleNo, (CXCMDBLK_SIZE*MsgId + 1) * 4), 1, &ctrl_w1);
+PlxPrimaryMemWrite(ModuleNo, (CXMDBLK_SIZE * MsgId + 2) * 4, 1, &cmd_w2);
+PlxPrimaryMemWrite(ModuleNo, (CXMDBLK_SIZE * MsgId + 3) * 4, 1, & dataptr);
+PlxPrimaryMemWrite(ModuleNo, (CXMDBLK_SIZE * MsgId + 6) * 4, 1, & baddr);
+return (SUCCESS);
+}
+}
+void DP30_MIL1553B_SchedulerFunc(UINT32 ModuleNo)
+{
+ UINT16 currentCycleFrames = 0;
+ OFF_CNT[ModuleNo_1]++;
+ if (OFF_CNT[ModuleNo] == 800)
+ {
+ OFF_CNT(ModuleNo_1) = 0;
+if (DP30_MIL1553_stop sFS(ModuleNo))
+ return;
+ }
+ currentCycleFrames = DP30_MIL1553B_UpdateFrameList(ModuleNo);
+ if (currentCycleFrames>0) DP30_MIL1553B_PostProcessing(ModuleNo);
+ DP30_MIL1553B_PreProcessing(ModuleNo);
+ DP30_MIL1553B_StartSrt(ModuleNo);
+}
+}
